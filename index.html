@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IRMAS Absensi | Sistem Digital</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 fill=%22%234361ee%22>📱</text></svg>"
+    />
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#4361ee" />
+
+    <!-- Prevent iOS Zoom -->
+    <style>
+      input,
+      select,
+      textarea,
+      button {
+        font-size: 16px !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+      <div class="loading-content">
+        <div class="loading-logo">
+          <i class="fas fa-mosque"></i>
+        </div>
+        <h2>IRMAS NURUL FALAH</h2>
+        <p>Memuat sistem absensi...</p>
+        <div class="loading-spinner"></div>
+      </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="app-container"></div>
+
+    <!-- Script -->
+    <script src="script.js"></script>
+
+    <!-- Instant Render -->
+    <script>
+      // Hide loading after 500ms
+      setTimeout(() => {
+        document.getElementById("loadingScreen").style.opacity = "0";
+        setTimeout(() => {
+          document.getElementById("loadingScreen").style.display = "none";
+          initializeApp();
+        }, 300);
+      }, 500);
+
+      function initializeApp() {
+        const isLoggedIn = localStorage.getItem("irmas_auth") === "true";
+
+        if (!isLoggedIn) {
+          renderLogin();
+        } else {
+          renderMainApp();
+        }
+      }
+
+      function renderLogin() {
+        document.getElementById("app").innerHTML = `
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <div class="auth-header">
+                            <div class="auth-logo">
+                                <i class="fas fa-mosque"></i>
+                            </div>
+                            <h1>IRMAS Absensi</h1>
+                            <p class="auth-subtitle">Sistem Digital Nurul Falah</p>
+                        </div>
+                        
+                        <div class="auth-body">
+                            <form id="loginForm" class="auth-form">
+                                <div class="input-group">
+                                    <label for="loginUsername">
+                                        <i class="fas fa-user"></i>
+                                        <span>Username</span>
+                                    </label>
+                                    <input type="text" 
+                                           id="loginUsername" 
+                                           placeholder="Masukkan username"
+                                           value="irmas"
+                                           required>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <label for="loginPassword">
+                                        <i class="fas fa-lock"></i>
+                                        <span>Password</span>
+                                    </label>
+                                    <input type="password" 
+                                           id="loginPassword" 
+                                           placeholder="Masukkan password"
+                                           value="falah2024"
+                                           required>
+                                    <div class="password-toggle">
+                                        <input type="checkbox" id="togglePassword">
+                                        <label for="togglePassword">Tampilkan</label>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="auth-btn">
+                                    <i class="fas fa-sign-in-alt"></i>
+                                    <span>Masuk ke Sistem</span>
+                                </button>
+                            </form>
+                            
+                            <div class="auth-footer">
+                                <p><i class="fas fa-info-circle"></i> Data langsung ke WhatsApp Sekretaris</p>
+                                <p class="developer-credit">Dikembangkan oleh <strong>Agung Ubaiddillah</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="features-grid">
+                        <div class="feature">
+                            <i class="fas fa-bolt"></i>
+                            <h4>Super Cepat</h4>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-mobile-alt"></i>
+                            <h4>Responsif</h4>
+                        </div>
+                        <div class="feature">
+                            <i class="fab fa-whatsapp"></i>
+                            <h4>WhatsApp</h4>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        setupLogin();
+      }
+
+      function setupLogin() {
+        const form = document.getElementById("loginForm");
+        const togglePass = document.getElementById("togglePassword");
+        const passwordInput = document.getElementById("loginPassword");
+
+        if (togglePass && passwordInput) {
+          togglePass.addEventListener("change", function () {
+            passwordInput.type = this.checked ? "text" : "password";
+          });
+        }
+
+        if (form) {
+          form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            performLogin();
+          });
+        }
+      }
+
+      function performLogin() {
+        const username = document.getElementById("loginUsername").value;
+        const password = document.getElementById("loginPassword").value;
+
+        if (username === "irmas" && password === "falah2024") {
+          localStorage.setItem("irmas_auth", "true");
+          localStorage.setItem("irmas_user", username);
+          showToast("Login berhasil!", "success");
+
+          // Transition effect
+          document.querySelector(".auth-card").style.transform = "scale(0.9)";
+          document.querySelector(".auth-card").style.opacity = "0";
+
+          setTimeout(() => {
+            renderMainApp();
+          }, 300);
+        } else {
+          showToast("Username atau password salah!", "error");
+        }
+      }
+
+      // Toast Notification System
+      window.showToast = function (message, type = "info") {
+        // Remove existing toast
+        const existing = document.querySelector(".toast-notification");
+        if (existing) existing.remove();
+
+        const toast = document.createElement("div");
+        toast.className = `toast-notification toast-${type}`;
+        toast.innerHTML = `
+                <div class="toast-content">
+                    <i class="fas ${type === "success" ? "fa-check-circle" : type === "error" ? "fa-times-circle" : "fa-info-circle"}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+
+        document.body.appendChild(toast);
+
+        // Show
+        setTimeout(() => toast.classList.add("show"), 10);
+
+        // Auto hide
+        setTimeout(() => {
+          toast.classList.remove("show");
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      };
+    </script>
+  </body>
+</html>
